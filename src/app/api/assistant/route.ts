@@ -165,12 +165,20 @@ export async function POST(request: Request) {
     );
   }
 
-  const searchQuery = cleanDiscoveryQuery(question);
+  const indiaRequested = /\b(india|indian)\b/i.test(question);
+  const cleanedQuery = cleanDiscoveryQuery(question);
+  const searchQuery =
+    cleanedQuery
+      .replace(/\b(latest|news|headlines|stories|articles|today|in india|indian)\b/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim() || cleanedQuery;
+
   const url = new URL("https://gnews.io/api/v4/search");
 
   url.searchParams.set("q", searchQuery);
   url.searchParams.set("lang", "en");
   url.searchParams.set("max", "5");
+  if (indiaRequested) url.searchParams.set("country", "in");
 
   try {
     const response = await fetch(url.toString(), {
@@ -213,3 +221,4 @@ export async function POST(request: Request) {
     );
   }
 }
+
