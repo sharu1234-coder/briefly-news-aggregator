@@ -1,8 +1,5 @@
 # Briefly — Intelligent News Aggregator
 
-\<p align="center">   \<strong>Good stories. Zero noise.\</strong>   \<br />   A personalized, distraction-free news reading experience. \</p>
-
-\<p align="center">   \<img src="[https://img.shields.io/badge/Next.js-16.4.6-black?logo=next.js](https://img.shields.io/badge/Next.js-16.4.6-black?logo=next.js)" alt="Next.js" />   \<img src="[https://img.shields.io/badge/React-19-blue?logo=react](https://img.shields.io/badge/React-19-blue?logo=react)" alt="React" />   \<img src="[https://img.shields.io/badge/TypeScript-5-blue?logo=typescript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)" alt="TypeScript" />   \<img src="[https://img.shields.io/badge/MongoDB-Atlas-green?logo=mongodb](https://img.shields.io/badge/MongoDB-Atlas-green?logo=mongodb)" alt="MongoDB" />   \<img src="[https://img.shields.io/badge/News-GNews-orange](https://img.shields.io/badge/News-GNews-orange)" alt="GNews" /> \</p>
 
 ---
 
