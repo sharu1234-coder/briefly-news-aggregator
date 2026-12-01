@@ -50,3 +50,11 @@ node_modules/
 out/
 coverage/
 *.tsbuildinfo
+
+.env*
+!.env.example
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
