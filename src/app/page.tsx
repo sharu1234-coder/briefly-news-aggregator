@@ -23,6 +23,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import type { Article } from "@/types/article";
 
 const CATEGORIES = ["For You", "Tech", "Finance", "Global", "Sports"] as const;
@@ -450,10 +451,10 @@ export default function Home() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <a className="brand" href="/" aria-label="Briefly home">
+        <Link className="brand" href="/" aria-label="Briefly home">
           <span className="brand-mark"><Newspaper size={21} strokeWidth={2.2} /></span>
           <span>briefly<span className="brand-period">.</span></span>
-        </a>
+        </Link>
 
         <div className="sidebar-label">YOUR SPACE</div>
         <nav className="side-nav" aria-label="Main navigation">
@@ -565,7 +566,7 @@ export default function Home() {
             <div className="error-panel">
               <div className="error-icon">!</div>
               <div>
-                <strong>We couldn't load the news feed.</strong>
+                <strong>We couldn&apos;t load the news feed.</strong>
                 <p>{error}</p>
               </div>
               <button onClick={() => void loadNews(1, true)}>Try again</button>
@@ -682,7 +683,7 @@ export default function Home() {
           {section === "discover" && (
             <div className="load-more-area" ref={sentinelRef}>
               {loadingMore && <><LoaderCircle size={18} className="spin" /> Loading more stories...</>}
-              {!loading && !loadingMore && !hasMore && articles.length > 0 && <span>You've reached the end of this feed.</span>}
+              {!loading && !loadingMore && !hasMore && articles.length > 0 && <span>You&apos;ve reached the end of this feed.</span>}
             </div>
           )}
 
@@ -1153,5 +1154,6 @@ export default function Home() {
     </div>
   );
 }
+
 
 
