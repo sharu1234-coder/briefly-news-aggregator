@@ -50,41 +50,85 @@ const STOP_WORDS = new Set([
 ]);
 
 function answerFromArticle(question: string, article: Article): string {
-  const sourceText = [
-    article.title,
-    article.description,
-    article.content,
-  ].filter(Boolean).join(". ").replace(/\s+/g, " ").trim();
+  const description = article.description?.trim() || "";
+  const content = article.content?.trim() || "";
+
+  // Use the actual available article text, not the question words alone.
+  const sourceText = [description, content]
+    .filter(Boolean)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
 
   const sentences =
-    sourceText.match(/[^.!?]+[.!?]*/g)?.map((value) => value.trim()).filter(Boolean) || [];
+    sourceText.match(/[^.!?]+[.!?]*/g)
+      ?.map((value) => value.trim())
+      .filter((value) => value.length > 12) || [];
+
+  const broadQuestion =
+    /\b(main point|main idea|overall|summary|summari[sz]e|key takeaway|key takeaways|important points|briefly explain|explain this|what is this about|what's this about|tell me about|what happened|give me an overview)\b/i.test(question);
+
+  if (!sourceText) {
+    return [
+      "I can identify the article headline, but the news provider did not supply a description or article body.",
+      `Headline: ${article.title}`,
+      "Please open the original publisher's article for the full story.",
+    ].join("\n\n");
+  }
+
+  // Broad questions should return the leading available article sentences.
+  // They should not require words such as 'main' or 'point' to appear in the article.
+  if (broadQuestion) {
+    const selected = sentences.slice(0, 3);
+
+    if (selected.length === 0) {
+      return `The article is titled "${article.title}". The available preview does not contain enough text for a reliable explanation.`;
+    }
+
+    const limitedPreview = sourceText.length < 500;
+
+    return [
+      "Main point (based on the text available from the publisher):",
+      selected.join(" "),
+      ...(limitedPreview
+        ? ["Note: Only a short article preview is available, so this explanation may omit important context. Open the original article for the complete story."]
+        : []),
+    ].join("\n\n");
+  }
+
+  const ignoredWords = new Set([
+    ...STOP_WORDS,
+    "main", "point", "idea", "key", "takeaway", "takeaways",
+    "important", "detail", "details", "happening", "happened",
+    "mean", "means", "explain", "summary", "summarize",
+    "summarise", "overall", "brief", "briefly",
+  ]);
 
   const keywords = Array.from(
     new Set(
       question
         .toLowerCase()
         .match(/[a-z0-9]{3,}/g)
-        ?.filter((word) => !STOP_WORDS.has(word)) || []
+        ?.filter((word) => !ignoredWords.has(word)) || []
     )
   );
 
-  if (sentences.length === 0) {
-    return "The news provider did not supply enough article text for me to answer. Please open the original publisher's article.";
-  }
-
   if (keywords.length === 0) {
     return [
-      `The article is titled "${article.title}".`,
-      article.description || "The provider has not supplied a longer description.",
-      "I can answer more specific questions when the article text contains the relevant details.",
-    ].filter(Boolean).join(" ");
+      "Here is what the available article preview says:",
+      sentences.slice(0, 2).join(" "),
+      "For additional details, open the original publisher's article.",
+    ].filter(Boolean).join("\n\n");
   }
 
   const ranked = sentences
     .map((sentence, index) => {
-      const lower = sentence.toLowerCase();
+      const words = new Set(
+        sentence.toLowerCase().match(/[a-z0-9]{3,}/g) || []
+      );
+
       const score = keywords.reduce(
-        (total, keyword) => total + (lower.includes(keyword) ? 1 : 0),
+        (total, keyword) => total + (words.has(keyword) ? 1 : 0),
         0
       );
 
@@ -96,16 +140,21 @@ function answerFromArticle(question: string, article: Article): string {
     .sort((a, b) => a.index - b.index);
 
   if (ranked.length === 0) {
-    return "I couldn't find enough information in the available article text to answer that accurately. The news provider may have supplied only a short preview. Please check the original publisher for more detail.";
+    return [
+      `I couldn't verify that specific detail from the available text for "${article.title}".`,
+      `Available preview: ${description || content}`,
+      "Please consult the original publisher for more detailed information.",
+    ].join("\n\n");
   }
 
   return [
-    "Based only on the text supplied for this article:",
+    "Based on the available article text:",
     ...ranked.map((item) => item.sentence),
-    "This is a lightweight, text-grounded simulation, not a response from a live AI language model.",
+    ...(sourceText.length < 500
+      ? ["Note: This is based on a short preview, not the complete article."]
+      : []),
   ].join("\n\n");
 }
-
 function cleanDiscoveryQuery(question: string): string {
   const cleaned = question
     .replace(
@@ -221,4 +270,5 @@ export async function POST(request: Request) {
     );
   }
 }
+
 
